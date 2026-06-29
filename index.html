@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Broken King</title>
+<style>
+  :root{--gold:#d8a94d;--dark:#050403;--glow:rgba(231,166,55,.55)}
+  *{box-sizing:border-box} html,body{margin:0;background:#020202;color:#ead9b7;font-family:Georgia,'Times New Roman',serif;overflow-x:hidden}
+  body{min-height:100vh}
+  .splash{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at center,#17120b 0%,#030303 62%,#000 100%);display:flex;align-items:center;justify-content:center;transition:opacity 1s ease,visibility 1s ease;cursor:pointer;overflow:hidden}
+  .splash.hidden{opacity:0;visibility:hidden;pointer-events:none}
+  .intro-logo{text-align:center;transform:translateY(-10px);animation:float 3s ease-in-out infinite}.intro-logo img{width:min(82vw,520px);max-height:72vh;object-fit:contain;display:block;margin:0 auto;border:1px solid rgba(216,169,77,.35);box-shadow:0 0 35px rgba(0,0,0,.9),0 0 30px rgba(216,169,77,.22)}.intro-logo p{font-size:clamp(16px,2vw,28px);letter-spacing:.28em;text-transform:uppercase;color:#c79531;text-shadow:0 0 12px #000}.intro-logo button{margin-top:24px;background:rgba(0,0,0,.55);border:1px solid var(--gold);color:#efd7a1;padding:14px 34px;font:700 18px Georgia,serif;text-transform:uppercase;letter-spacing:.08em;box-shadow:0 0 18px rgba(213,156,48,.25);cursor:pointer}
+  @keyframes float{50%{transform:translateY(8px)}}
+  .petal{position:fixed;top:-30px;width:18px;height:12px;background:radial-gradient(ellipse at 40% 40%,#7d1714,#3b0505 70%);border-radius:80% 10% 80% 10%;z-index:40;pointer-events:none;animation:fall linear forwards;filter:drop-shadow(0 0 4px #320000)}
+  @keyframes fall{to{transform:translate3d(var(--drift),110vh,0) rotate(720deg);opacity:.15}}
+  .stage{width:min(100vw,1536px);margin:0 auto;position:relative;aspect-ratio:1536/1024;background:#000;box-shadow:0 0 50px #000}.stage img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+  .hotspot{position:absolute;display:block;border-radius:12px;text-decoration:none;cursor:pointer;transition:transform .22s ease,box-shadow .22s ease,background .22s ease}.hotspot:hover{background:rgba(230,171,60,.08);box-shadow:0 0 24px var(--glow), inset 0 0 18px rgba(231,166,55,.16)}
+  .album{overflow:hidden;will-change:transform}.album::before{content:'';position:absolute;inset:0;background-image:url('site-image.png');background-size:769.23% 347.22%;background-position:var(--bp-x) var(--bp-y);background-repeat:no-repeat;opacity:0;transition:opacity .18s ease,transform .3s cubic-bezier(.2,.8,.2,1),filter .3s ease;pointer-events:none}.album:hover{transform:translateY(-8px) scale(1.025);z-index:9}.album:hover::before,.album.is-opening::before{opacity:1;transform:scale(1.09);filter:brightness(1.12) drop-shadow(0 0 22px rgba(231,166,55,.42))}.album.is-opening{transform:translateY(-26px) scale(1.09);z-index:10;box-shadow:0 18px 55px rgba(0,0,0,.85),0 0 35px var(--glow)}
+  .spotify-frame{position:absolute;left:25.5%;top:63.8%;width:49.2%;height:18.7%;border:0;border-radius:10px;background:transparent;filter:drop-shadow(0 0 8px rgba(0,0,0,.9))}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.86);border:1px solid var(--gold);color:#f0d69a;padding:12px 22px;border-radius:8px;z-index:50;opacity:0;transition:.3s}.toast.show{opacity:1}
+  .mist{position:fixed;inset:auto 0 0 0;height:22vh;background:radial-gradient(ellipse at bottom,rgba(198,198,198,.08),transparent 65%);pointer-events:none;animation:mist 12s ease-in-out infinite;z-index:2}.dust{position:fixed;inset:0;pointer-events:none;z-index:3;background-image:radial-gradient(circle,rgba(222,170,72,.28) 0 1px,transparent 2px);background-size:120px 120px;animation:dust 18s linear infinite;opacity:.28}@keyframes dust{to{background-position:120px 240px}}@keyframes mist{50%{opacity:.35;transform:translateX(-2%)}}
+  /* precise click zones based on the 1536x1024 artwork */
+  .hero-listen{left:70.1%;top:18.3%;width:12.6%;height:4.8%}
+  .album1{left:23.4%;top:29.0%;width:13.0%;height:28.8%;--bp-x:26.9%;--bp-y:40.7%}.album2{left:36.8%;top:29.0%;width:13.0%;height:28.8%;--bp-x:42.3%;--bp-y:40.7%}.album3{left:50.3%;top:29.0%;width:13.0%;height:28.8%;--bp-x:57.8%;--bp-y:40.7%}.album4{left:63.9%;top:29.0%;width:12.8%;height:28.8%;--bp-x:73.3%;--bp-y:40.7%}
+  .platform{left:3.3%;width:17.6%;height:4.9%}.spotify{top:33.4%}.apple{top:39.5%}.youtube{top:45.7%}.facebook{top:51.8%}.instagram{top:58.0%}.tiktok{top:64.1%}
+  .support1{left:78.8%;top:48.0%;width:18.4%;height:5.8%}.support2{left:78.8%;top:55.3%;width:18.4%;height:5.8%}.support3{left:78.8%;top:62.6%;width:18.4%;height:5.8%}
+  /* bottom-right social icons: individually matched to the circles in the artwork */
+  /* bottom-right social icons: measured one by one from the artwork circles */
+  .social{top:86.0%;width:5.8%;height:8.7%;border-radius:50%}
+  .sfb{left:61.58%}
+  .sig{left:68.37%}
+  .stk{left:74.70%}
+  .syt{left:80.95%}
+  .ssp{left:87.12%}
+  .sam{left:93.14%}
+  @media(max-width:800px){body{background:#070605}.stage{width:100vw;overflow:hidden}.spotify-frame{transform:scale(.98)}.splash{padding:20px}.intro-logo h1{font-size:44px}.intro-logo p{letter-spacing:.12em}}
+</style>
+</head>
+<body>
+<div class="splash" id="splash" aria-label="Enter The Broken King website">
+  <div class="intro-logo">
+    <img src="assets/the-broken-king-logo.webp" alt="The Broken King logo" />
+    <p>Broken by life, heals with time</p>
+    <button type="button">Enter</button>
+  </div>
+</div>
+<div class="dust"></div><div class="mist"></div>
+<main class="stage" id="site">
+  <img src="site-image.png" alt="The Broken King website artwork" />
+  <iframe class="spotify-frame" src="https://open.spotify.com/embed/artist/2XQp5HqVDsWhp8bjycf8Vf?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="The Broken King Top Tracks on Spotify"></iframe>
+  <a class="hotspot hero-listen" href="https://open.spotify.com/artist/2XQp5HqVDsWhp8bjycf8Vf?si=A84BO05yR4CCb6eZRz1vXw" target="_blank" rel="noopener" aria-label="Listen now on Spotify"></a>
+  <a class="hotspot album album1" href="https://distrokid.com/hyperfollow/thebrokenking/a-painful-road?ref=release" target="_blank" rel="noopener" aria-label="A Painful Road album"></a>
+  <a class="hotspot album album2" href="https://distrokid.com/hyperfollow/thebrokenking/whispers-of-the-beastwood?ref=release" target="_blank" rel="noopener" aria-label="Whispers of The Beastwood album"></a>
+  <a class="hotspot album album3" href="https://distrokid.com/hyperfollow/thebrokenking/whispers-to-my-diary-between-ink-and-silence?ref=release" target="_blank" rel="noopener" aria-label="Between Ink and Silence album"></a>
+  <a class="hotspot album album4" href="https://distrokid.com/hyperfollow/thebrokenking/its-what-time-has-given" target="_blank" rel="noopener" aria-label="It's What Time Has Given album"></a>
+  <a class="hotspot platform spotify" href="https://open.spotify.com/artist/2XQp5HqVDsWhp8bjycf8Vf?si=A84BO05yR4CCb6eZRz1vXw" target="_blank" rel="noopener" aria-label="Spotify"></a>
+  <a class="hotspot platform apple" href="https://music.apple.com/ca/artist/the-broken-king/1844157579" target="_blank" rel="noopener" aria-label="Apple Music"></a>
+  <a class="hotspot platform youtube" href="https://www.youtube.com/@thebrokenking88" target="_blank" rel="noopener" aria-label="YouTube"></a>
+  <a class="hotspot platform facebook" href="https://www.facebook.com/thebrokenking08" target="_blank" rel="noopener" aria-label="Facebook"></a>
+  <a class="hotspot platform instagram" href="https://www.instagram.com/thebrokenking88?igsh=MXNqc2ZjZzFxdDM0dA==" target="_blank" rel="noopener" aria-label="Instagram"></a>
+  <a class="hotspot platform tiktok" href="https://www.tiktok.com/@thebrokenking88" target="_blank" rel="noopener" aria-label="TikTok"></a>
+  <a class="hotspot support1" href="https://open.spotify.com/artist/2XQp5HqVDsWhp8bjycf8Vf?si=A84BO05yR4CCb6eZRz1vXw" target="_blank" rel="noopener" aria-label="Listen on Spotify"></a>
+  <button class="hotspot support2" id="share" aria-label="Share with a friend" style="border:0;background:transparent"></button>
+  <a class="hotspot support3" href="https://open.spotify.com/playlist/4VG4D4WtBtFVJ5HbRRERKb?si=Yz6IdxoOSpaNLijD3G89Dw&pi=qu8E0kYeQhCio" target="_blank" rel="noopener" aria-label="Add to your playlist"></a>
+  <a class="hotspot social sfb" href="https://www.facebook.com/thebrokenking08" target="_blank" rel="noopener" aria-label="Follow on Facebook"></a>
+  <a class="hotspot social sig" href="https://www.instagram.com/thebrokenking88?igsh=MXNqc2ZjZzFxdDM0dA==" target="_blank" rel="noopener" aria-label="Follow on Instagram"></a>
+  <a class="hotspot social stk" href="https://www.tiktok.com/@thebrokenking88" target="_blank" rel="noopener" aria-label="Follow on TikTok"></a>
+  <a class="hotspot social syt" href="https://www.youtube.com/@thebrokenking88" target="_blank" rel="noopener" aria-label="Follow on YouTube"></a>
+  <a class="hotspot social ssp" href="https://open.spotify.com/artist/2XQp5HqVDsWhp8bjycf8Vf?si=A84BO05yR4CCb6eZRz1vXw" target="_blank" rel="noopener" aria-label="Follow on Spotify"></a>
+  <a class="hotspot social sam" href="https://music.apple.com/ca/artist/the-broken-king/1844157579" target="_blank" rel="noopener" aria-label="Apple Music"></a>
+</main>
+<div class="toast" id="toast">Page link copied</div>
+<script>
+const splash=document.getElementById('splash');
+function petals(count=42){for(let i=0;i<count;i++){const p=document.createElement('span');p.className='petal';p.style.left=Math.random()*100+'vw';p.style.animationDuration=(3+Math.random()*3.5)+'s';p.style.animationDelay=(Math.random()*0.9)+'s';p.style.setProperty('--drift',(Math.random()*240-120)+'px');document.body.appendChild(p);setTimeout(()=>p.remove(),7600)}}
+splash.addEventListener('click',()=>{petals(55);setTimeout(()=>splash.classList.add('hidden'),650)});
+document.querySelectorAll('.album').forEach(album=>{
+  album.addEventListener('click',e=>{
+    e.preventDefault();
+    album.classList.add('is-opening');
+    const url=album.href;
+    setTimeout(()=>{window.open(url,'_blank','noopener');album.classList.remove('is-opening')},420);
+  });
+});
+document.getElementById('share').addEventListener('click',async()=>{const toast=document.getElementById('toast');try{await navigator.clipboard.writeText(location.href)}catch(e){const t=document.createElement('textarea');t.value=location.href;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1800)});
+</script>
+</body>
+</html>
